@@ -84,6 +84,31 @@ return {
           desc = "Declaration of current symbol",
           cond = "textDocument/declaration",
         },
+        ["<Leader>lt"] = {
+          function()
+            local bufnr = vim.api.nvim_get_current_buf()
+            local filter = { bufnr = bufnr }
+            if not vim.lsp.inlay_hint.is_enabled(filter) then
+              vim.notify("Enable inlay hints before inserting a type", vim.log.levels.INFO)
+              return
+            end
+
+            local line = vim.api.nvim_win_get_cursor(0)[1] - 1
+            for _, item in ipairs(vim.lsp.inlay_hint.get(filter)) do
+              local hint = item.inlay_hint
+              if hint.position.line == line and hint.kind == 1 and hint.textEdits then
+                local client = vim.lsp.get_client_by_id(item.client_id)
+                if client then
+                  vim.lsp.util.apply_text_edits(hint.textEdits, bufnr, client.offset_encoding)
+                  return
+                end
+              end
+            end
+            vim.notify("No editable type hint on this line", vim.log.levels.INFO)
+          end,
+          desc = "Insert inferred type on current line",
+          cond = "textDocument/inlayHint",
+        },
         ["<Leader>uY"] = {
           function() require("astrolsp.toggles").buffer_semantic_tokens() end,
           desc = "Toggle LSP semantic highlight (buffer)",
