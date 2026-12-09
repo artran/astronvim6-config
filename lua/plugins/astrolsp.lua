@@ -43,6 +43,8 @@ return {
     -- customize language server configuration passed to `vim.lsp.config`
     -- client specific configuration can also go in `lsp/` in your configuration root (see `:h lsp-config`)
     config = {
+      -- Keep Nix Python packages out of the Mason linter launched by ansiblels.
+      ansiblels = { cmd_env = { PYTHONPATH = "" } },
       -- ["*"] = { capabilities = {} }, -- modify default LSP client settings such as capabilities
     },
     -- customize how language servers are attached
